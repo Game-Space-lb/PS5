@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GAME SPACE - PS4/PS5 Storage & Game Chooser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --ps-blue: #0070d1;
+      --ps-red: #ff1e00;
+      --ps-dark: #0a0e17;
+      --ps-card-bg: #131a29;
+    }
+    
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--ps-dark);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-logo {
+      font-family: 'Anton', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+      -webkit-text-stroke: 3px #000000;
+      paint-order: stroke fill;
+      text-shadow: 5px 6px 0px #000000;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0e17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f293d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--ps-blue);
+    }
+
+    /* Storage Pill Buttons */
+    .storage-btn {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(8px);
+    }
+    .storage-btn.active {
+      background: radial-gradient(circle, #ff5238 0%, #ff1e00 100%);
+      border-color: #ff6767;
+      box-shadow: 0 0 20px rgba(255, 30, 0, 0.4);
+    }
+
+    /* Action Control Buttons */
+    .btn-action-blue {
+      background-color: var(--ps-blue);
+      box-shadow: 0 4px 15px rgba(0, 112, 209, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-action-blue:hover {
+      background-color: #0082f5;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 112, 209, 0.5);
+    }
+
+    .btn-action-red {
+      background-color: #dc2626;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-action-red:hover {
+      background-color: #ef4444;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+    }
+
+    .btn-action-green {
+      background-color: #10b981;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-action-green:hover {
+      background-color: #059669;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Game Card Styling */
+    .game-card {
+      background: var(--ps-card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.5);
+      border-color: rgba(0, 112, 209, 0.4);
+    }
+    .game-card.selected {
+      border-color: #ff1e00;
+      box-shadow: 0 0 18px rgba(255, 30, 0, 0.3);
+    }
+
+    .game-img-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 125%; /* 4:5 Aspect Ratio for poster look */
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #080c14;
+    }
+
+    .game-img-wrapper img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .game-card:hover .game-img-wrapper img {
+      transform: scale(1.06);
+    }
+
+    .game-title {
+      display: -webkit-box;
+      line-clamp: 2;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 2.6rem;
+      line-height: 1.3rem;
+    }
+
+    /* Select/Remove Button on Card */
+    .btn-select-game {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      transition: all 0.2s ease;
+    }
+    .btn-select-game:hover {
+      filter: brightness(1.1);
+    }
+    .btn-select-game.remove {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    /* Sidebar Drawer */
+    .sidebar-drawer {
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Pulsing Logo Effect */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .pulse-logo {
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    /* Redesigned Storage Modal Styles */
+    .ps-modal-shell {
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255, 30, 0, 0.16), transparent 48%),
+        radial-gradient(circle at 12% 92%, rgba(255, 30, 0, 0.14), transparent 42%),
+        linear-gradient(165deg, #101622 0%, #090d16 55%, #0c101b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .storage-icon-ring {
+      background: radial-gradient(circle, rgba(255, 30, 0, 0.22) 0%, rgba(255, 30, 0, 0.04) 70%);
+      border: 1.5px solid rgba(255, 65, 54, 0.65);
+      box-shadow: 0 0 28px rgba(255, 30, 0, 0.45), inset 0 0 16px rgba(255, 30, 0, 0.25);
+    }
+
+    .storage-option-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(44, 53, 69, 0.65) 0%, rgba(20, 26, 38, 0.85) 100%);
+      border: 1.5px solid rgba(160, 174, 192, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .storage-option-card::before,
+    .storage-option-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.45);
+      transform: translateY(-50%);
+    }
+    .storage-option-card::before { left: 8px; }
+    .storage-option-card::after { right: 8px; }
+
+    .storage-option-card:hover,
+    .storage-option-card.featured {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 38, 0, 0.24) 0%, rgba(36, 18, 24, 0.92) 85%);
+      border-color: #ff3b24;
+      box-shadow:
+        0 0 24px rgba(255, 30, 0, 0.45),
+        inset 0 0 18px rgba(255, 45, 20, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .storage-option-card:hover .card-sublabel,
+    .storage-option-card.featured .card-sublabel {
+      color: #ff6b5b;
+    }
+
+    .ps-badge-x {
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #141b29;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="antialiased text-gray-100">
+
+  <!-- Storage Selection Modal -->
+  <div id="storageModal" class="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 active">
+    <div class="ps-modal-shell relative overflow-hidden rounded-3xl max-w-lg w-full p-6 sm:p-9 text-center">
+      
+      <!-- Subtle PlayStation Button Symbols & Grid Watermark -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-[0.07]" viewBox="0 0 400 420" fill="none">
+        <line x1="0" y1="68" x2="400" y2="68" stroke="white" stroke-width="1"/>
+        <line x1="65" y1="0" x2="65" y2="420" stroke="white" stroke-width="1"/>
+        <polygon points="355,16 372,44 338,44" stroke="white" stroke-width="2.5"/>
+        <rect x="305" y="56" width="26" height="26" stroke="white" stroke-width="2.5"/>
+        <circle cx="386" cy="70" r="14" stroke="white" stroke-width="2.5"/>
+        <path d="M348 96 L370 118 M370 96 L348 118" stroke="white" stroke-width="2.5"/>
+        <path d="M12 315 L34 337 M34 315 L12 337" stroke="white" stroke-width="2.5"/>
+        <rect x="10" y="355" width="24" height="24" stroke="white" stroke-width="2.5"/>
+        <circle cx="58" cy="404" r="16" stroke="white" stroke-width="2.5"/>
+      </svg>
+
+      <!-- Glowing Orbital Storage Icon -->
+      <div class="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border border-red-500/30 scale-125"></div>
+        <div class="storage-icon-ring w-16 h-16 rounded-full flex items-center justify-center text-[#ff3b24]">
+          <svg class="w-8 h-8 drop-shadow-[0_0_8px_rgba(255,30,0,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Heading -->
+      <h2 class="font-orbitron text-2xl sm:text-3xl font-black tracking-wider mb-1.5 bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent">
+        SELECT STORAGE
+      </h2>
+      <p class="text-gray-300 text-sm sm:text-base mb-7">
+        Choose your PlayStation 5 storage to start selecting games:
+      </p>
+
+      <!-- Hardware Storage Cards -->
+      <div class="space-y-4 relative z-10">
+
+        <!-- 825 GB  -->
+        <button onclick="selectStorageModal(825)" class="storage-option-card group w-full py-4 px-5 rounded-2xl flex items-center justify-between text-left">
+          <div class="w-20 hidden sm:block"></div>
+          <div class="flex-1 text-center">
+            <div class="font-orbitron text-xl sm:text-2xl font-black text-white tracking-wide">825 GB</div>
+            <div class="card-sublabel text-[11px] font-bold tracking-[0.18em] text-red-400 uppercase mt-0.5">650.00 GB useable storage</div>
+          </div>
+          <div class="w-24 flex flex-col items-end justify-center shrink-0">
+            <!-- PS5 Fat Console & Controller -->
+            <img src="console-fat.png" class="w-20 h-20" alt="PS5 Console & Controller" loading="eager" onerror="this.src='https://placehold.co/400x200/1e293b/ffffff?text=PS5+Console'"/>
+            <span class="text-[11px] text-gray-200 font-semibold flex items-center gap-1">
+            Playstation Fat <span class="text-gray-400 text-xs">&rsaquo;</span>
+            </span>
+          </div>
+          <!-- <span class="ps-badge-x">&times;</span> -->
+        </button>
+
+        <!-- 1 TB  -->
+        <button onclick="selectStorageModal(1000)" class="storage-option-card group w-full py-4 px-5 rounded-2xl flex items-center justify-between text-left">
+          <div class="w-20 hidden sm:block"></div>
+          <div class="flex-1 text-center">
+            <div class="font-orbitron text-xl sm:text-2xl font-black text-white tracking-wide">1 TB</div>
+            <div class="card-sublabel text-[11px] font-bold tracking-[0.18em] text-red-400 uppercase mt-0.5">800.00 GB useable storage</div>
+          </div>
+          <div class="w-24 flex flex-col items-end justify-center shrink-0">
+            <!-- PS5 Slim Console & Controller -->
+            <img src="console-slim.png" class="w-20 h-20" alt="PS5 Slim Console" loading="eager" onerror="this.src='https://placehold.co/400x200/1e293b/ffffff?text=PS5+Slim'"/>
+               <span class="text-[11px] text-gray-200 font-semibold flex items-center gap-1">
+            Playstation Slim <span class="text-gray-400 text-xs">&rsaquo;</span>
+            </span>
+        </button>
+
+        <!-- 2 TB  -->
+        <button onclick="selectStorageModal(2000)" class="storage-option-card group w-full py-4 px-5 rounded-2xl flex items-center justify-between text-left">
+          <div class="w-20 hidden sm:block"></div>
+          <div class="flex-1 text-center">
+            <div class="font-orbitron text-xl sm:text-2xl font-black text-white tracking-wide">2 TB</div>
+            <div class="card-sublabel text-[11px] font-bold tracking-[0.18em] text-red-400 uppercase mt-0.5">1700.00 GB useable storage</div>
+          </div>
+          <!-- PS5 Pro Console & Controller -->
+          <div class="w-24 flex flex-col items-end justify-center shrink-0">
+            <img src="console-pro.png" class="w-20 h-20" alt="PS5 Pro Console" loading="eager" onerror="this.src='https://placehold.co/400x200/1e293b/ffffff?text=PS5+Pro'"/>
+            <span class="text-[11px] text-gray-200 font-semibold flex items-center gap-1">
+              Playstation Pro <span class="text-gray-400 text-xs">&rsaquo;</span>
+            </span>
+          </div>
+          <!-- <span class="ps-badge-x">&times;</span> -->
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Toast -->
+  <div id="toastAlert" class="fixed top-6 right-6 z-[120] transform translate-x-[150%] transition-transform duration-300 ease-out max-w-sm w-full">
+    <div class="bg-red-600 text-white p-4 rounded-xl shadow-2xl border border-red-400 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        <p id="toastMessage" class="text-sm font-semibold">Not enough storage left!</p>
+      </div>
+      <button onclick="hideToast()" class="text-white/80 hover:text-white ml-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Hamburger Trigger -->
+  <button id="hamburgerBtn" onclick="toggleSidebar()" class="fixed top-5 left-5 z-40 bg-gray-900/90 text-white p-3 rounded-xl border border-gray-700 shadow-xl hover:bg-gray-800 transition-all backdrop-blur-md">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+  </button>
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-b from-red-700 via-red-600 to-[#0a0e17] pt-8 pb-6 px-4 text-center relative">
+    <div class="max-w-4xl mx-auto flex flex-col items-center">
+      <!-- <div class="pulse-logo mb-2">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-black/30 border-2 border-white/20 flex items-center justify-center p-2 shadow-inner">
+          <img src="logo.png" >
+        </div>
+      </div> -->
+      <h1 class="font-logo text-5xl sm:text-7xl md:text-8xl uppercase italic tracking-wider text-white select-none pulse-logo mb-2">GAME SPACE</h1>
+      <!-- <p class="text-xs sm:text-sm font-semibold tracking-wider text-red-200 mt-1 uppercase">Unlock your PlayStation True Potential</p> -->
+    </div>
+  </header>
+
+  <!-- Sidebar Overlay & Selected Games List Drawer -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+  <aside id="sidebar" class="sidebar-drawer fixed top-0 left-0 w-80 sm:w-96 h-full bg-[#131a29] text-white z-[60] shadow-2xl flex flex-col border-r border-gray-800">
+    <div class="p-5 border-b border-gray-800 flex items-center justify-between bg-gray-900/50">
+      <div class="flex items-center space-x-2">
+        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+        <h3 class="font-orbitron font-bold text-lg">Selected Games</h3>
+      </div>
+      <button onclick="toggleSidebar()" class="w-8 h-8 rounded-full bg-gray-800 text-gray-400 hover:text-white hover:bg-gray-700 flex items-center justify-center transition-all">✕</button>
+    </div>
+    
+    <div id="selected-games-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Selected items will render dynamically here -->
+    </div>
+
+    <div class="p-4 border-t border-gray-800 bg-gray-900/60 space-y-2">
+      <div class="flex justify-between text-xs text-gray-400 font-semibold">
+        <span>Total Storage Used:</span>
+        <span id="sidebarTotalUsed" class="text-white">0.00 GB</span>
+      </div>
+      <div class="flex justify-between text-sm font-bold font-orbitron">
+        <span>Space Remaining:</span>
+        <span id="sidebarSpaceLeft" class="text-blue-400">650.00 GB</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sticky Storage Options Toolbar -->
+  <section class="sticky top-0 z-30 bg-[#0a0e17]/95 backdrop-blur-md border-b border-gray-800/80 shadow-lg py-4 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col gap-4">
+      
+      <!-- Storage Mode Selection -->
+      <div class="flex justify-center items-center gap-2 sm:gap-4 flex-wrap">
+        <button id="500gb" onclick="changeStorageTo825gb()" class="storage-btn active font-orbitron text-xs sm:text-base font-bold py-2.5 px-5 rounded-full text-white">825 GB</button>
+        <button id="1tb" onclick="changeStorageTo1tb()" class="storage-btn font-orbitron text-xs sm:text-base font-bold py-2.5 px-5 rounded-full text-white">1 TB</button>
+        <button id="2tb" onclick="changeStorageTo2tb()" class="storage-btn font-orbitron text-xs sm:text-base font-bold py-2.5 px-5 rounded-full text-white">2 TB</button>
+      </div>
+
+      <!-- User Action Controls -->
+      <div class="flex flex-col sm:flex-row justify-center items-center gap-2.5 w-full max-w-xl mx-auto">
+        <button id="track" class="btn-action-blue w-full font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span><strong id="spaceLeft" class="font-orbitron font-bold">650.00</strong> GB Space Left</span>
+        </button>
+
+        <button id="clear" class="btn-action-red w-full sm:w-36 font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+          <span>Reset</span>
+        </button>
+
+        <button id="sendWhatsApp" class="btn-action-green w-full font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          <span>Send to WhatsApp</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Search Filter Container -->
+  <section class="max-w-4xl mx-auto w-full px-4 pt-6 pb-2">
+    <div class="relative flex items-center">
+      <input type="text" id="searchBar" placeholder="Search games by title or size (e.g. 'Spider' or '< 50')..." class="w-full bg-[#131a29] border border-gray-700 text-white placeholder-gray-400 pl-11 pr-10 py-3 rounded-2xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-sm font-sans shadow-inner">
+      <div class="absolute left-3.5 text-gray-400 pointer-events-none">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+      <button id="clearSearch" class="absolute right-3.5 text-gray-400 hover:text-white text-lg font-bold p-1 transition-colors" style="display: none;">&times;</button>
+    </div>
+  </section>
+
+  <!-- Main Game Showcase Grid -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
+    <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
+
+      <!-- Game Card 1 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="GTA 6.jpg" alt="GTA VI" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=GTA+VI'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Grand Theft Auto VI</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 212 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div> 
+
+      <!-- Game Card 2 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="A Plague Tale Requiem.jpg" alt="A Plague Tale Requiem" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=A+Plague+Tale'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">A Plague Tale: Requiem</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 43 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 3 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Alan Wake II.jpg" alt="Alan Wake II" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Alan+Wake+II'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Alan Wake II</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 93 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 4 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Assassin's Creed Black Flag.jpg" alt="Assassin's Creed Black Flag" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=AC+Black+Flag'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Assassin's Creed Black Flag Resynced</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 60 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 5 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Assassin's Creed Shadows.jpg" alt="Assassin's Creed Shadows" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=AC+Shadows'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Assassin's Creed Shadows</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 142 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 6 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Astro Bot.jpg" alt="Astro Bot" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Astro+Bot'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Astro Bot</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 34 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 7 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Battlefield 6.jpg" alt="Battlefield 6" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Battlefield+6'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Battlefield™ 6</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 110 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 8 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Black Myth WUKONG.jpg" alt="Black Myth Wukong" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Wukong'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Black Myth: Wukong</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 100 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 9 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Crimson Desert.jpg" alt="Crimson Desert" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Crimson+Desert'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Crimson Desert</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 94 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 10 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="FC 27.jpg" alt="EA SPORTS FC 27" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=FC+27'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">EA SPORTS FC 27</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 78 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 11 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="First Light 007.jpg" alt="007 First Light" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=007+First+Light'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">007 First Light</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 45 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 12 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Ghost of Yotei.jpg" alt="Ghost of Yōtei" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Ghost+of+Yotei'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Ghost of Yōtei</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 121 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 13 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="God of War Ragnarok.jpg" alt="God of War Ragnarök" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=GoW+Ragnarok'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">God of War Ragnarök</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 101 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 14 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="GTA V.jpg" alt="Grand Theft Auto V" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=GTA+V'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Grand Theft Auto V</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 96 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 15 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="MAFIA THE OLD COUNTRY.jpg" alt="Mafia: The Old Country" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Mafia+Old+Country'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Mafia: The Old Country</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 40 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 16 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Metal Gear Solid Snake Eater.jpg" alt="Metal Gear Solid Delta: Snake Eater" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=MGS+Snake+Eater'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Metal Gear Solid Delta: Snake Eater</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 106 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 17 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Metro Exodus - complete edition.jpg" alt="Metro Exodus" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Metro+Exodus'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Metro Exodus Complete</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 77 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 18 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Pragmata.jpg" alt="Pragmata" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Pragmata'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Pragmata</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 31 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 19 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Silent Hill 2.jpg" alt="Silent Hill 2" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Silent+Hill+2'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Silent Hill 2 Remake</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 47 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 20 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Spider Man 2.jpg" alt="Marvel's Spider-Man 2" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Spider-Man+2'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Marvel's Spider-Man 2</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 101 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 21 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="UFC 6.jpg" alt="EA SPORTS UFC 6" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=UFC+6'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">EA SPORTS UFC 6</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 52 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 22 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="WOLVERINE.jpg" alt="Wolverine" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Wolverine'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Marvel's Wolverine</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 95 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 23 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="War Mongrels.jpg" alt="War Mongrels" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=War+Mongrels'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">War Mongrels</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 27 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 24 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="The Blood of Dawnwalker.jpg" alt="The Blood of Dawnwalker" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=The+Blood+of+Dawnwalker'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">The Blood of Dawnwalker</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 47 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+ 
+      <!-- Game Card 25 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Split Fiction.jpg" alt="Split Fiction" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Split+Fiction'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Split Fiction</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 74 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>
+
+      <!-- Game Card 26 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Resonance.jpg" alt="Resonance" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Resonance'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Resonance A Plague Tale Legacy</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 60 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 27 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Resident Evil Requiem.jpg" alt="Resident Evil Requiem" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Resident+Evil+Requiem'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Resident Evil Requiem</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 70 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 28 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="LEGO 2K Drive.jpg" alt="LEGO 2K Drive" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=LEGO+2K+Drive'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">LEGO 2K Drive</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 20 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 29 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Dragon Ball Sparking Zero.jpg" alt="Dragon Ball Sparking Zero" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Dragon+Ball+Sparking+Zero'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">DRAGON BALL: Sparking! ZERO</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 50 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 30 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Expedition 33.jpg" alt="Expedition 33" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Expedition+33'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Clair Obscur: Expedition 33</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 41 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 31 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Indiana Jones.jpg" alt="Indiana Jones" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Indiana+Jones'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Indiana Jones and the Great Circle</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 126 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 32 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Dying Light The Beast.jpg" alt="Dying Light The Beast" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Dying+Light+The+Beast'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Dying Light: The Beast</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 37 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 33 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="REANIMAL.jpg" alt="REANIMAL" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=REANIMAL'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">REANIMAL</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 12 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 34 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Trucks and Logistics Simulator.jpg" alt="Trucks and Logistics Simulator" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Trucks+and+Logistics+Simulator'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Trucks & Logistics Simulator</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 12 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 35 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="FPV SIMULATOR.jpg" alt="FPV SIMULATOR" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=FPV+SIMULATOR'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">FPV SIMULATOR</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 1 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 36 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Ratchet and Clank Rift Apart.jpg" alt="Ratchet and Clank Rift Apart" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Ratchet+and+Clank+Rift+Apart'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Ratchet and Clank: Rift Apart</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 39 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 37 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="TEKKEN 8.jpg" alt="TEKKEN 8" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=TEKKEN+8'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">TEKKEN 8</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 99 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 38 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Marvel's Guardians of the Galaxy.jpg" alt="Marvel's Guardians of the Galaxy" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Marvels+Guardians+of+the+Galaxy'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Marvel's Guardians of the Galaxy</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 37 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 39 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Sudden Strike 5.jpg" alt="Sudden Strike 5" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Sudden+Strike+5'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Sudden Strike 5</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 15 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 40 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="WWE 2K26.jpg" alt="WWE 2K26" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=WWE+2K26'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">WWE 2K26</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 120 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 41 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="NBA 2K27.jpg" alt="NBA 2K27" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=NBA+2K27'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">NBA 2K27</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 107 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 42 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="OVERCOOKED All you can eat.jpg" alt="OVERCOOKED All you can eat" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=OVERCOOKED+All+you+can+eat'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">OVERCOOKED All you can eat</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 7.1 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 43 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Star Wars Outlaws.jpg" alt="Star Wars Outlaws" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Star+Wars+Outlaws'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Star Wars Outlaws</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 68 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 44 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Sackboy A Big Adventure.jpg" alt="Sackboy A Big Adventure" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Sackboy+A+Big+Adventure'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Sackboy A Big Adventure</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 30 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 45 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Crash Bandicoot 4 It's About Time.jpg" alt="Crash Bandicoot 4 It's About Time" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Crash+Bandicoot+4+It%27s+About+Time'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Crash Bandicoot 4: It's About Time</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 18 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 46 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Sonic Racing Cross Worlds.jpg" alt="Sonic Racing Cross Worlds" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Sonic+Racing+Cross+Worlds'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Sonic Racing Cross Worlds</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 13 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 47 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Forza Horizon 5.jpg" alt="Forza Horizon 5" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Forza+Horizon+5'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Forza Horizon 5</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 146 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 48 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Street Fighter 6.jpg" alt="Street Fighter 6" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Street+Fighter+6'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Street Fighter 6</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 81 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 49 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Mortal Kombat 1.jpg" alt="Mortal Kombat 1" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Mortal+Kombat+1'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">Mortal Kombat 1</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 141 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 50 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="The Last of Us Part I.jpg" alt="The Last of Us Part I" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=The+Last+of+Us+Part+I'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">The Last of Us Part I</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 71 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 51 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="The Last of Us Part II.jpg" alt="The Last of Us Part II" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=The+Last+of+Us+Part+II'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+            <h3 class="game-title text-sm font-bold text-white leading-snug">The Last of Us Part II</h3>
+            <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 97 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 52 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Jumanji The Video Game.jpg" alt="Jumanji The Video Game" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Jumanji+The+Video+Game'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Jumanji The Video Game</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 2 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 53 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Life is Strange True Colors.jpg" alt="Life is Strange True Colors" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Life+is+Strange+True+Colors'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Life is Strange True Colors</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 28 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 54 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="SILENT HILL townfall.jpg" alt="SILENT HILL townfall" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=SILENT+HILL+townfall'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">SILENT HILL townfall</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 50 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 55 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Silent Hill f.jpg" alt="Silent Hill f" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Silent+Hill+f'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Silent Hill f</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 63 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 56 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Toy Story 3 Complete Edition.jpg" alt="Toy Story 3 Complete Edition" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Toy+Story+3+Complete+Edition'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Toy Story 3 Complete Edition</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 7 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 57 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Little Nightmares III.jpg" alt="Little Nightmares III" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Little+Nightmares+III'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Little Nightmares III</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 15 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 58 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="UNCHARTED Legacy of Theives Collection.jpg" alt="UNCHARTED Legacy of Theives Collection" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=UNCHARTED+Legacy+of+Theives+Collection'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">UNCHARTED Legacy of Theives Collection</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 82 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 59 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Barbie Projet Friendship.jpg" alt="Barbie Projet Friendship" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Barbie+Project+Friendship'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Barbie Projet Friendship</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 3 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 60 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Cyberpunk 2077.jpg" alt="Cyberpunk 2077" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Cyberpunk+2077'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Cyberpunk 2077 Ultimate Edition</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 128 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 61 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Returnal.jpg" alt="Returnal" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Returnal'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Returnal</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 60 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 62 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Gran Turismo 7.jpg" alt="Gran Turismo 7" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Gran+Turismo+7'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Gran Turismo 7</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 125 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 63 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="F1 25.jpg" alt="F1 25" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=F1+25'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">F1 25</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 78 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 64 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Hitman 3.jpg" alt="Hitman 3" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Hitman+3'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Hitman 3</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 114 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 65 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Halo Campaign Evolved.jpg" alt="Halo Campaign Evolved" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Halo+Campaign+Evolved'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Halo Campaign Evolved</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 127 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 66 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Death Stranding Director's Cut.jpg" alt="Death Stranding Director's Cut" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Death+Stranding+Director%27s+Cut'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Death Stranding Director's Cut</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 63 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 67 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="Death Stranding 2 On The Beach.jpg" alt="Death Stranding 2 On The Beach" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Death+Stranding+2+On+The+Beach'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Death Stranding 2 On The Beach</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 86 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>      
+
+      <!-- Game Card 68 -->
+      <div class="game-card" data-hdd="HDD 15">
+        <div class="game-img-wrapper" onclick="selectGame(this)">
+          <img src="MINECRAFT.jpg" alt="Minecraft" loading="eager" onerror="this.src='https://placehold.co/400x500/1e293b/ffffff?text=Minecraft'">
+        </div>
+        <div class="info p-3 flex flex-col justify-between flex-1 gap-2">
+          <div class="space-y-1 text-left">
+          <h3 class="game-title text-sm font-bold text-white leading-snug">Minecraft</h3>
+          <p class="game-size text-xs text-blue-400 font-semibold font-orbitron">Storage: 1 GB</p>
+          </div>
+          <button class="select btn-select-game w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md" onclick="selectGame(this)">Select</button>
+        </div>
+      </div>           
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-black/90 border-t border-gray-800 py-8 px-4 text-center mt-12">
+    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center space-y-3">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-full bg-red-600/30 border border-red-500/40 flex items-center justify-center text-red-500">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21.7 13.35l-2.12-6.35C19.2 5.8 17.9 5 16.5 5h-9C6.1 5 4.8 5.8 4.42 7l-2.12 6.35c-.4 1.2.1 2.5 1.18 3.12l3.44 1.96c.72.41 1.6.38 2.29-.08l2.06-1.37h1.46l2.06 1.37c.69.46 1.57.49 2.29.08l3.44-1.96c1.08-.62 1.58-1.92 1.18-3.12z"/></svg>
+        </div>
+        <h2 class="font-orbitron font-bold text-xl tracking-wider">GAME SPACE</h2>
+      </div>
+      <p class="text-xs text-gray-500 max-w-md">Customize your console storage with your favorite games. Fast WhatsApp delivery setup.</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic JS -->
+  <script>
+    let storage = 650.00;
+    let selectedGames = [];
+    let totalStorage = 0.00;
+    let toastTimeout;
+
+    // Initialize display on load
+    window.onload = function() {
+      const modal = document.getElementById('storageModal');
+      modal.classList.add('active');
+      updateDisplayValues();
+    };
+
+    function updateDisplayValues() {
+      const spaceLeftVal = (storage - totalStorage).toFixed(2);
+      document.getElementById('spaceLeft').innerText = spaceLeftVal;
+      document.getElementById('sidebarSpaceLeft').innerText = `${spaceLeftVal} GB`;
+      document.getElementById('sidebarTotalUsed').innerText = `${totalStorage.toFixed(2)} GB`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastAlert');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.innerText = msg;
+      toast.classList.remove('translate-x-[150%]');
+      toast.classList.add('translate-x-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 3500);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('toastAlert');
+      toast.classList.remove('translate-x-0');
+      toast.classList.add('translate-x-[150%]');
+    }
+
+    // Modal selection
+    function selectStorageModal(selectedStorage) {
+      const modal = document.getElementById('storageModal');
+      modal.classList.remove('active');
+
+      if (selectedStorage === 825) changeStorageTo825gb();
+      else if (selectedStorage === 1000) changeStorageTo1tb();
+      else if (selectedStorage === 2000) changeStorageTo2tb();
+    }
+
+    // Game Selection Handler (Handles both image container click & select button click)
+    function selectGame(element) {
+      let button;
+      let card;
+
+      if (element.classList.contains('select')) {
+        button = element;
+        card = button.closest('.game-card');
+      } else {
+        card = element.closest('.game-card');
+        button = card.querySelector('.select');
+      }
+
+      const titleEl = card.querySelector('.game-title');
+      const sizeEl = card.querySelector('.game-size');
+      const storageValue = parseFloat(sizeEl.textContent.replace(/[^\d.]/g, ''));
+
+      if (button.textContent.trim().toUpperCase() === 'SELECT') {
+        // Check remaining storage
+        if (totalStorage + storageValue > storage) {
+          showToast("Not enough storage left for this game!");
+          return;
+        }
+
+        selectedGames.push(card);
+        totalStorage += storageValue;
+
+        button.textContent = 'Remove';
+        button.classList.add('remove');
+        card.classList.add('selected');
+
+        // Automatically pop sidebar on first selection
+        if (selectedGames.length === 1) {
+          openSidebar();
+        }
+      } else {
+        // Remove game
+        const index = selectedGames.indexOf(card);
+        if (index > -1) {
+          selectedGames.splice(index, 1);
+          totalStorage -= storageValue;
+        }
+
+        button.textContent = 'Select';
+        button.classList.remove('remove');
+        card.classList.remove('selected');
+      }
+
+      updateDisplayValues();
+      updateSelectedGamesSidebar();
+    }
+
+    // Toggle Sidebar Drawer
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      
+      if (sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        backdrop.classList.add('hidden');
+      } else {
+        sidebar.classList.add('open');
+        backdrop.classList.remove('hidden');
+      }
+    }
+
+    function openSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      sidebar.classList.add('open');
+      backdrop.classList.remove('hidden');
+    }
+
+    // Update Sidebar List UI
+    function updateSelectedGamesSidebar() {
+      const listEl = document.getElementById('selected-games-list');
+      listEl.innerHTML = '';
+
+      if (selectedGames.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 text-gray-500">
+            <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+            <p class="text-sm">No games selected yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      selectedGames.forEach((card, index) => {
+        const title = card.querySelector('.game-title').textContent;
+        const size = card.querySelector('.game-size').textContent;
+        const imgSrc = card.querySelector('img').src;
+
+        const item = document.createElement('div');
+        item.className = 'flex items-center space-x-3 p-2.5 bg-gray-800/60 rounded-xl border border-gray-700/60 transition-all hover:bg-gray-800';
+        item.innerHTML = `
+          <img src="${imgSrc}" alt="${title}" class="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-700">
+          <div class="flex-1 min-w-0">
+            <h4 class="text-xs font-bold text-white truncate">${title}</h4>
+            <p class="text-[11px] text-blue-400 font-orbitron">${size}</p>
+          </div>
+          <button onclick="removeGameFromSidebar(${index})" class="w-7 h-7 rounded-lg bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white flex items-center justify-center text-sm font-bold transition-colors">✕</button>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function removeGameFromSidebar(index) {
+      const card = selectedGames[index];
+      if (card) {
+        selectGame(card.querySelector('.select'));
+      }
+    }
+
+    // Reset Button
+    document.getElementById('clear').addEventListener('click', function() {
+      selectedGames = [];
+      totalStorage = 0;
+
+      document.querySelectorAll('.game-card').forEach(card => {
+        card.classList.remove('selected');
+        const btn = card.querySelector('.select');
+        btn.textContent = 'Select';
+        btn.classList.remove('remove');
+      });
+
+      updateDisplayValues();
+      updateSelectedGamesSidebar();
+    });
+
+    // Track Button
+    document.getElementById('track').addEventListener('click', function() {
+      const remaining = (storage - totalStorage).toFixed(2);
+      showToast(`You have ${remaining} GB remaining on your drive.`);
+    });
+
+    // WhatsApp Export Functionality
+    document.getElementById('sendWhatsApp').addEventListener('click', function() {
+      if (selectedGames.length === 0) {
+        showToast("Please select at least one game to share!");
+        return;
+      }
+
+      const gameCount = selectedGames.length;
+      let message = `🎮 *GAME SPACE - ORDER REQUEST* 🎮\n`;
+      message += `Total Games Selected: ${gameCount}\n`;
+      message += `------------------------------------\n\n`;
+
+      let grouped = {};
+
+      selectedGames.forEach(card => {
+        const name = card.querySelector('.game-title').textContent.trim();
+        const size = card.querySelector('.game-size').textContent.trim();
+        const hdd = card.getAttribute('data-hdd') || "HDD Storage";
+
+        if (!grouped[hdd]) grouped[hdd] = [];
+        grouped[hdd].push({ name, size });
+      });
+
+      Object.keys(grouped).forEach(hdd => {
+        message += `📁 *${hdd}*:\n`;
+        grouped[hdd]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .forEach(g => {
+            message += `  • ${g.name} (${g.size})\n`;
+          });
+        message += `\n`;
+      });
+
+      message += `------------------------------------\n`;
+      message += `💾 *Storage Summary*:\n`;
+      message += `Used: ${totalStorage.toFixed(2)} GB\n`;
+      message += `Remaining: ${(storage - totalStorage).toFixed(2)} GB\n`;
+
+      const phoneNumber = "+96181200339";
+      const whatsappUrl = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+    });
+
+    // Storage Preset Handlers
+    function setStorageActiveState(activeId) {
+      document.querySelectorAll('.storage-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(activeId).classList.add('active');
+    }
+
+    function changeStorageTo825gb() {
+      resetSelections();
+      storage = 650.00;
+      setStorageActiveState('500gb');
+      updateDisplayValues();
+    }
+
+    function changeStorageTo1tb() {
+      resetSelections();
+      storage = 800.00;
+      setStorageActiveState('1tb');
+      updateDisplayValues();
+    }
+
+    function changeStorageTo2tb() {
+      resetSelections();
+      storage = 1720.00;
+      setStorageActiveState('2tb');
+      updateDisplayValues();
+    }
+
+    function resetSelections() {
+      selectedGames = [];
+      totalStorage = 0;
+      document.querySelectorAll('.game-card').forEach(card => {
+        card.classList.remove('selected');
+        const btn = card.querySelector('.select');
+        btn.textContent = 'Select';
+        btn.classList.remove('remove');
+      });
+      updateSelectedGamesSidebar();
+    }
+
+    // Search Bar Live Filtering
+    const searchBar = document.getElementById('searchBar');
+    const clearBtn = document.getElementById('clearSearch');
+
+    searchBar.addEventListener('input', function() {
+      const query = this.value.toLowerCase().trim();
+      clearBtn.style.display = query.length ? 'block' : 'none';
+
+      const cards = document.querySelectorAll('.game-card');
+
+      if (query === "") {
+        cards.forEach(card => card.style.display = "flex");
+        return;
+      }
+
+      cards.forEach(card => {
+        const title = card.querySelector('.game-title').textContent.toLowerCase();
+        const sizeText = card.querySelector('.game-size').textContent;
+        const sizeValue = parseFloat(sizeText.replace(/[^\d.]/g, ''));
+
+        let isMatch = false;
+
+        if (query.startsWith('<')) {
+          const target = parseFloat(query.replace('<', '').trim());
+          if (!isNaN(target) && sizeValue <= target) isMatch = true;
+        } else if (!isNaN(query)) {
+          const num = parseFloat(query);
+          if (sizeValue <= num) isMatch = true;
+        } else {
+          if (title.includes(query) || sizeText.toLowerCase().includes(query)) isMatch = true;
+        }
+
+        card.style.display = isMatch ? "flex" : "none";
+      });
+    });
+
+    clearBtn.addEventListener('click', function() {
+      searchBar.value = "";
+      clearBtn.style.display = 'none';
+      searchBar.dispatchEvent(new Event('input'));
+    });
+  </script>
+</body>
+</html>
